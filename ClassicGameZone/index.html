@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassicGameZone · Retro Games Reloaded</title>
+  <meta name="description" content="Videojuegos retro potenciados con IA, VR/AR, Web3 y re-escalado neural 4K." />
+
+  <!-- Tipografías: pixel-art (títulos/precios), retro-tech (encabezados) y limpia (texto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ===================== BARRA DE NAVEGACIÓN ===================== -->
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="#" class="logo" aria-label="ClassicGameZone inicio">
+        <span class="logo__icon">▶</span>
+        <span class="logo__text">Classic<span>Game</span>Zone</span>
+      </a>
+
+      <label class="search" aria-label="Buscar juegos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Buscar juego..." autocomplete="off" />
+      </label>
+
+      <nav class="nav-actions">
+        <!-- Se rellena dinámicamente según el estado de sesión (auth.js / app.js) -->
+        <div id="userArea" class="user-area"></div>
+        <button id="cartBtn" class="icon-btn cart-btn" aria-label="Abrir carrito">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+          <span id="cartCount" class="badge" hidden>0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== HERO SYNTHWAVE ===================== -->
+    <section class="hero">
+      <div class="hero__sun" aria-hidden="true"></div>
+      <div class="hero__grid" aria-hidden="true"></div>
+      <div class="container hero__content">
+        <p class="hero__kicker">// INSERT COIN · 1985 ⟶ 2026</p>
+        <h1 class="hero__title">Los clásicos,<br /><span class="neon-cyan">recargados</span> con <span class="neon-magenta">el futuro</span></h1>
+        <p class="hero__subtitle">IA generativa, Realidad Virtual y Aumentada, coleccionables Web3 y re-escalado neural 4K sobre los juegos que marcaron tu infancia.</p>
+        <div class="hero__cta">
+          <a href="#catalogo" class="btn btn--primary">Explorar catálogo</a>
+          <span class="hero__stat"><strong id="heroCount">0</strong> títulos disponibles</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CATÁLOGO + FILTROS ===================== -->
+    <section id="catalogo" class="container catalog">
+      <div class="catalog__head">
+        <h2 class="section-title">Catálogo <span class="blink">_</span></h2>
+        <p id="resultCount" class="result-count"></p>
+      </div>
+
+      <div class="filters">
+        <div class="filter-group">
+          <span class="filter-group__label">Tecnología</span>
+          <div id="techFilters" class="chips" role="group" aria-label="Filtrar por tecnología"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group__label">Consola</span>
+          <div id="consoleFilters" class="chips" role="group" aria-label="Filtrar por consola"></div>
+        </div>
+      </div>
+
+      <div id="gameGrid" class="grid"></div>
+      <div id="emptyState" class="empty-state" hidden>
+        <p class="pixel">GAME OVER</p>
+        <p>No hay juegos que coincidan con tu búsqueda.</p>
+        <button class="btn btn--ghost" id="resetFilters">Reiniciar filtros</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="pixel small">© 2026 ClassicGameZone</p>
+      <p>Tienda de demostración · Pagos 100% simulados · Ningún dato sale de tu navegador.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== CARRITO (DRAWER) ===================== -->
+  <div id="drawerBackdrop" class="backdrop" hidden></div>
+  <aside id="cartDrawer" class="drawer" aria-label="Carrito de compras" aria-hidden="true">
+    <div class="drawer__head">
+      <h3>Tu carrito</h3>
+      <button class="icon-btn" data-close-drawer aria-label="Cerrar carrito">✕</button>
+    </div>
+    <div id="cartItems" class="drawer__body"></div>
+    <div class="drawer__foot">
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd id="cartSubtotal">$0.00</dd></div>
+        <div><dt>Impuestos (16%)</dt><dd id="cartTax">$0.00</dd></div>
+        <div class="totals__grand"><dt>Total</dt><dd id="cartTotal">$0.00</dd></div>
+      </dl>
+      <button id="checkoutBtn" class="btn btn--primary btn--block">Finalizar compra</button>
+    </div>
+  </aside>
+
+  <!-- ===================== MODAL: AUTENTICACIÓN ===================== -->
+  <dialog id="authModal" class="modal modal--sm">
+    <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" data-auth-tab="login" role="tab">Iniciar sesión</button>
+      <button class="tab" data-auth-tab="register" role="tab">Registrarse</button>
+    </div>
+    <p id="authNotice" class="notice" hidden></p>
+
+    <form id="loginForm" class="form" novalidate>
+      <label class="field">
+        <span>Correo electrónico</span>
+        <input name="email" type="email" required autocomplete="email" placeholder="player1@arcade.com" />
+        <small class="field__error"></small>
+      </label>
+      <label class="field">
+        <span>Contraseña</span>
+        <input name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        <small class="field__error"></small>
+      </label>
+      <p class="form__error" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="submit">Press Start</button>
+    </form>
+
+    <form id="registerForm" class="form" novalidate hidden>
+      <label class="field">
+        <span>GamerTag</span>
+        <input name="gamertag" type="text" required minlength="3" maxlength="16" autocomplete="username" placeholder="NeonRider88" />
+        <small class="field__error"></small>
+      </label>
+      <label class="field">
+        <span>Correo electrónico</span>
+        <input name="email" type="email" required autocomplete="email" placeholder="player1@arcade.com" />
+        <small class="field__error"></small>
+      </label>
+      <label class="field">
+        <span>Contraseña</span>
+        <input name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+        <small class="field__error"></small>
+      </label>
+      <p class="form__error" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="submit">Crear cuenta</button>
+    </form>
+  </dialog>
+
+  <!-- ===================== MODAL: DETALLE DEL JUEGO ===================== -->
+  <dialog id="detailModal" class="modal modal--lg">
+    <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <!-- ===================== MODAL: CHECKOUT ===================== -->
+  <dialog id="checkoutModal" class="modal modal--md">
+    <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+    <h3 class="modal__title">Pago seguro <span class="tag tag--green">SIMULADO</span></h3>
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" data-pay-tab="card" role="tab">💳 Tarjeta</button>
+      <button class="tab" data-pay-tab="crypto" role="tab">🪙 Cripto-wallet</button>
+    </div>
+
+    <form id="paymentForm" class="form" novalidate>
+      <!-- Tarjeta -->
+      <fieldset id="cardFields" class="pay-fields">
+        <div class="card-preview" aria-hidden="true">
+          <span class="card-preview__chip"></span>
+          <span id="cpNumber" class="card-preview__number">•••• •••• •••• ••••</span>
+          <div class="card-preview__row">
+            <span id="cpName">NOMBRE TITULAR</span>
+            <span id="cpExp">MM/AA</span>
+          </div>
+          <span id="cpBrand" class="card-preview__brand">CARD</span>
+        </div>
+        <label class="field">
+          <span>Titular de la tarjeta</span>
+          <input name="cardName" type="text" autocomplete="off" placeholder="Como aparece en la tarjeta" />
+          <small class="field__error"></small>
+        </label>
+        <label class="field">
+          <span>Número de tarjeta</span>
+          <input name="cardNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="19" />
+          <small class="field__error"></small>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Vencimiento</span>
+            <input name="cardExp" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/AA" maxlength="5" />
+            <small class="field__error"></small>
+          </label>
+          <label class="field">
+            <span>CVV</span>
+            <input name="cardCvv" type="password" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" />
+            <small class="field__error"></small>
+          </label>
+        </div>
+        <p class="hint">Usa una tarjeta de prueba como <code>4242 4242 4242 4242</code>. No se realiza ningún cargo real.</p>
+      </fieldset>
+
+      <!-- Cripto -->
+      <fieldset id="cryptoFields" class="pay-fields" hidden>
+        <label class="field">
+          <span>Red</span>
+          <select name="network">
+            <option value="ETH">Ethereum (ETH)</option>
+            <option value="MATIC">Polygon (MATIC)</option>
+            <option value="SOL">Solana (SOL)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Dirección de tu wallet</span>
+          <input name="wallet" type="text" autocomplete="off" placeholder="0x..." />
+          <small class="field__error"></small>
+        </label>
+        <p class="hint">Formato EVM: <code>0x</code> + 40 caracteres hexadecimales. Solana: 32–44 caracteres base58. Transacción simulada.</p>
+      </fieldset>
+
+      <div class="checkout-summary">
+        <span>Total a pagar</span>
+        <strong id="checkoutTotal" class="price">$0.00</strong>
+      </div>
+      <p class="form__error" role="alert"></p>
+      <button id="payBtn" class="btn btn--primary btn--block" type="submit">Pagar ahora</button>
+    </form>
+  </dialog>
+
+  <!-- ===================== MODAL: RECIBO ARCADE ===================== -->
+  <dialog id="receiptModal" class="modal modal--receipt">
+    <div id="receiptContent"></div>
+  </dialog>
+
+  <!-- ===================== MODAL: MI BIBLIOTECA ===================== -->
+  <dialog id="libraryModal" class="modal modal--lg">
+    <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+    <div id="libraryContent"></div>
+  </dialog>
+
+  <!-- Notificaciones -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!--
+    Scripts clásicos (no módulos ES) para que la app funcione abriendo index.html
+    directamente con doble clic (file://), sin servidor.
+    El orden importa: cada archivo registra su parte en el namespace global window.CGZ.
+  -->
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/checkout.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
